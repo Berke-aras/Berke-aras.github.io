@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1730">
+<title>Berke's Room</title>
+<meta name="description" content="Ercüment Berke Arastaman — Software Developer & iOS Engineer from Ankara. Step into my cozy pixel-art room.">
+<meta property="og:title" content="Berke's Room — Portfolio">
+<meta property="og:description" content="Software Developer & iOS Engineer. Step into my cozy pixel room.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%233b2a1e'/><rect x='3' y='3' width='10' height='7' fill='%23f2cc8f'/><rect x='5' y='5' width='2' height='1' fill='%2381b29a'/><rect x='5' y='7' width='4' height='1' fill='%23e07a5f'/><rect x='6' y='11' width='4' height='2' fill='%23f2cc8f'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2e2118; --paper:#f7e9cc; --paper2:#eedbb3; --paper3:#e3c998; --rust:#e07a5f; --rustd:#a8452f; --sage:#81b29a;
+  --sun:#f2cc8f; --plum:#4a3f6b; --shadow:rgba(20,10,5,.55); --px:4px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{color:var(--ink);font-family:"Pixelify Sans",ui-monospace,monospace;font-size:18px;
+  background:radial-gradient(120% 90% at 50% 40%,#3a3060 0%,#1b1730 60%,#100d1e 100%);transition:background .8s}
+body.day{background:radial-gradient(120% 90% at 50% 40%,#e9f7ff 0%,#a9dcf2 55%,#7cc3e6 100%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+a{color:var(--rustd)}
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;transition:opacity .8s}
+#stars i{position:absolute;width:3px;height:3px;background:#fff6d8;animation:tw 3s steps(3) infinite}
+@keyframes tw{50%{opacity:.2}}
+#clouds{opacity:0}
+body.day #clouds{opacity:1} body.day #stars{opacity:0}
+.cloud{position:absolute;width:8px;height:8px;color:#fff;animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(calc(100vw + 200px))}}
+canvas#room{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block;z-index:1;touch-action:none}
+canvas#room.pointer{cursor:pointer}
+.vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 55%,rgba(10,5,20,.45) 100%)}
+body.day .vignette{background:radial-gradient(ellipse at center,transparent 60%,rgba(40,80,110,.18) 100%)}
+
+.pix{background:var(--paper);
+  box-shadow:0 calc(var(--px)*-1) 0 0 var(--ink),0 var(--px) 0 0 var(--ink),calc(var(--px)*-1) 0 0 0 var(--ink),var(--px) 0 0 0 var(--ink),
+  calc(var(--px)*2) calc(var(--px)*2) 0 0 var(--shadow)}
+.ui{position:fixed;z-index:5}
+
+.hero{top:22px;left:22px;display:flex;gap:14px;align-items:center;padding:12px 18px 12px 12px}
+.ava{width:64px;height:64px;image-rendering:pixelated;box-shadow:0 0 0 4px var(--ink);background:var(--paper2);flex:none}
+.hero h1{margin:0;font-size:28px;line-height:.95;font-weight:700;letter-spacing:.5px;text-shadow:2px 2px 0 var(--sun)}
+.role{margin:6px 0 0;font-size:16px;color:var(--rustd);height:20px;white-space:nowrap;min-width:190px}
+.caret{animation:blink 1s steps(2) infinite;font-weight:400}
+@keyframes blink{50%{opacity:0}}
+.status{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:#2d6a4f;background:#d8f3dc;padding:1px 8px}
+.status i{width:7px;height:7px;background:#40916c;animation:blink 1.2s steps(2) infinite}
+
+.ctrls{top:22px;right:22px;display:flex;gap:14px}
+.ibtn{width:48px;height:48px;display:grid;place-items:center;font-size:21px;position:relative}
+.ibtn:hover{background:var(--sun)}
+.ibtn:active{transform:translate(2px,2px)}
+.ibtn[aria-pressed="true"]{background:var(--sage)}
+.ibtn .lbl{position:absolute;top:100%;margin-top:10px;font-size:13px;white-space:nowrap;color:var(--paper);text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .15s;pointer-events:none}
+.ibtn:hover .lbl{opacity:1}
+.cv{width:auto;padding:0 14px;font-family:"Press Start 2P";font-size:10px;text-decoration:none;color:var(--ink);gap:8px;display:flex;align-items:center}
+
+.dock{left:50%;bottom:calc(22px + var(--safe-b));transform:translateX(-50%);display:flex;gap:8px;padding:8px}
+.slot{position:relative;width:76px;height:64px;background:var(--paper2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  box-shadow:inset 0 -4px 0 var(--paper3);transition:background .1s}
+.slot em{font-style:normal;font-size:24px;line-height:1;transition:transform .15s steps(2)}
+.slot span{font-size:12px}
+.slot small{position:absolute;top:3px;left:5px;font-family:"Press Start 2P";font-size:7px;opacity:.5}
+.slot:hover,.slot:focus-visible{background:var(--sun);outline:none}
+.slot:hover em{transform:translateY(-3px)}
+.dock{transition:left .3s}
+body.panel .dock{left:calc((100vw - min(580px,46vw) - 44px)/2)}
+.tag em{font-style:normal}
+.slot[aria-current="true"]{background:var(--rust);color:var(--paper);box-shadow:inset 0 -4px 0 var(--rustd)}
+
+.tag{position:fixed;left:0;top:0;z-index:4;padding:4px 9px 5px;font-size:14px;white-space:nowrap;background:var(--paper);color:var(--ink);
+  box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink),4px 6px 0 var(--shadow);
+  opacity:0;pointer-events:none;transition:opacity .15s;will-change:transform}
+.tag::after{content:"";position:absolute;left:50%;top:100%;margin:3px 0 0 -5px;border:5px solid transparent;border-top-color:var(--ink)}
+.tag.on,body.showtags .tag:not(.minor){opacity:1;pointer-events:auto}
+body.panel .tag{opacity:0!important;pointer-events:none!important}
+@media (hover:none){.tag:not(.minor){opacity:1;pointer-events:auto}}
+
+.toast{top:130px;left:50%;transform:translate(-50%,-8px);padding:10px 16px;opacity:0;transition:.2s;pointer-events:none;max-width:calc(100% - 40px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hint{left:50%;bottom:calc(118px + var(--safe-b));transform:translateX(-50%);color:var(--paper);font-family:"Press Start 2P";font-size:10px;line-height:1.6;
+  text-shadow:2px 2px 0 #000;pointer-events:none;animation:bob 1.6s ease-in-out infinite;transition:opacity .6s;text-align:center;width:max-content;max-width:90vw}
+@keyframes bob{50%{margin-bottom:6px}}
+
+#loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#1b1730;color:var(--paper);transition:opacity .6s}
+#loader.gone{opacity:0;pointer-events:none}
+#loader div{text-align:center;font-family:"Press Start 2P";font-size:11px;line-height:2}
+#loader .bar{width:200px;height:16px;margin:16px auto 0;box-shadow:0 0 0 4px var(--paper);padding:3px}
+#loader .bar i{display:block;height:100%;background:var(--rust);animation:load 1.4s steps(10) infinite}
+@keyframes load{from{width:0}to{width:100%}}
+
+dialog{position:fixed;margin:0;inset:22px 22px 22px auto;width:min(580px,46vw);max-width:none;height:auto;max-height:none;padding:0;color:var(--ink);overflow:visible}
+dialog[open]{display:flex;flex-direction:column;animation:slideIn .32s cubic-bezier(.2,.9,.3,1.2)}
+dialog::backdrop{background:transparent}
+@keyframes slideIn{from{transform:translateX(110%)}}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 18px;background:var(--ink);color:var(--paper);flex:none}
+.ph .no{font-family:"Press Start 2P";font-size:9px;color:var(--sun)}
+.ph h2{margin:0;font-family:"Press Start 2P";font-size:13px;line-height:1.5;flex:1}
+.ph button{width:36px;height:36px;background:var(--plum);color:var(--paper);font-family:"Press Start 2P";font-size:11px;flex:none}
+.ph button:hover{background:var(--sage);color:var(--ink)}
+.ph #x{background:var(--rust)}
+.pb{flex:1;overflow:auto;overscroll-behavior:contain;padding:18px 22px 28px;scrollbar-width:thin;scrollbar-color:var(--rust) var(--paper2)}
+.pb section[hidden]{display:none}
+.pb section>*{animation:rise .35s backwards}
+.pb section>*:nth-child(2){animation-delay:.04s}.pb section>*:nth-child(3){animation-delay:.08s}.pb section>*:nth-child(4){animation-delay:.12s}.pb section>*:nth-child(n+5){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+h3{font-family:"Press Start 2P";font-size:10px;margin:24px 0 12px;color:var(--rustd);line-height:1.6}
+h3:first-child{margin-top:2px}
+p{line-height:1.45;margin:0 0 12px}
+.lead{font-size:20px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
+.facts div{background:var(--paper2);padding:8px 10px;font-size:16px;display:flex;gap:8px;align-items:center}
+.now{background:var(--ink);color:var(--paper);padding:12px 14px;display:flex;gap:12px;align-items:center}
+.now b{color:var(--sun);font-weight:500}
+.tl{position:relative;padding-left:26px}
+.tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:4px;background:repeating-linear-gradient(var(--paper3) 0 8px,transparent 8px 12px)}
+.entry{position:relative;padding:12px 14px;background:var(--paper2);margin-bottom:12px}
+.tl .entry::before{content:"";position:absolute;left:-25px;top:15px;width:12px;height:12px;background:var(--rust);box-shadow:0 0 0 3px var(--ink)}
+.tl .entry.cur::before{background:#52b788;animation:blink 1.2s steps(2) infinite}
+.entry header{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.entry strong{font-weight:700}
+.entry time{font-size:15px;color:var(--rustd)}
+.entry .org{font-size:15px;opacity:.75}
+.entry ul{margin:8px 0 0;padding-left:18px;line-height:1.4;font-size:17px}
+.entry li{margin-bottom:3px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.stats div{background:var(--ink);color:var(--paper);padding:10px 6px;text-align:center}
+.stats b{display:block;font-family:"Press Start 2P";font-size:13px;color:var(--sun);margin-bottom:6px}
+.stats span{font-size:13px;opacity:.8}
+.tier{display:grid;grid-template-columns:46px 1fr;gap:10px;margin-bottom:14px}
+.badge{display:grid;place-items:center;font-family:"Press Start 2P";font-size:20px;color:var(--ink);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.tS{background:#ff7f7f}.tA{background:#ffbf7f}.tB{background:#ffdf80}.tC{background:#bfef8f}
+.cards{display:grid;gap:10px}
+.pc{display:grid;grid-template-columns:110px 1fr;gap:12px;background:var(--paper2);padding:10px;text-decoration:none;color:inherit;transition:transform .12s steps(2),background .1s;box-shadow:0 4px 0 var(--paper3)}
+.pc:hover{transform:translateY(-3px);background:#f6e4bd}
+.pc.big{grid-template-columns:1fr}
+.th{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;image-rendering:pixelated;display:block;box-shadow:0 0 0 3px var(--ink);background:var(--ink)}
+.th.ph2{display:grid;place-items:center;font-size:30px;background:repeating-conic-gradient(var(--c) 0 25%,color-mix(in srgb,var(--c),#000 18%) 0 50%) 0 0/16px 16px}
+.pc .bd{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pc b{font-size:18px;display:flex;justify-content:space-between;gap:8px}
+.pc b i{font-style:normal;font-family:"Press Start 2P";font-size:9px;opacity:.5;flex:none;padding-top:4px}
+.pc p{font-size:15.5px;margin:0;opacity:.85;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:13px;padding:1px 7px;background:var(--ink);color:var(--paper)}
+.chip.l{background:var(--sage);color:var(--ink)}
+.chip.r{background:var(--rust)}
+.chip.s{background:var(--sun);color:var(--ink)}
+a.chip{text-decoration:none;font-size:15px;padding:4px 9px}
+a.chip:hover{background:var(--rust)}
+
+.skills{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.skills>div{background:var(--paper2);padding:12px}
+.skills h4{margin:0 0 8px;font-family:"Press Start 2P";font-size:8px;line-height:1.5;color:var(--rustd)}
+.bar{display:flex;align-items:center;gap:8px;font-size:16px;margin-top:6px}
+.bar span{flex:1}
+.bar i{width:58px;height:10px;flex:none;background:repeating-linear-gradient(90deg,var(--rust) 0 10px,transparent 10px 12px) 0 0/calc(var(--n)*12px) 100% no-repeat,repeating-linear-gradient(90deg,var(--paper3) 0 10px,transparent 10px 12px)}
+.contact{display:grid;gap:10px}
+.contact a,.contact button{display:flex;align-items:center;gap:14px;padding:14px;background:var(--paper2);text-decoration:none;color:inherit;font-size:18px;text-align:left;word-break:break-all;box-shadow:0 4px 0 var(--paper3)}
+.contact a:hover,.contact button:hover{background:var(--sun)}
+.contact .ic{font-size:24px;flex:none}
+.contact small{margin-left:auto;font-size:13px;opacity:.6;flex:none}
+.fallback{position:fixed;inset:0;display:none;place-items:center;color:var(--paper);text-align:center;padding:30px;z-index:3}
+.no-gl .fallback{display:grid}
+
+@media (max-width:760px){
+  body{font-size:17px}
+  :root{--px:3px}
+  .hero{top:calc(14px + env(safe-area-inset-top,0px));left:14px;gap:10px;padding:8px 12px 8px 8px}
+  .ava{width:44px;height:44px;box-shadow:0 0 0 3px var(--ink)}
+  .hero h1{font-size:20px}
+  .role{font-size:13px;margin-top:3px;height:16px;min-width:140px}
+  body.panel .hero,body.panel .ctrls,body.panel .dock{opacity:0;pointer-events:none}
+  .tag{padding:3px 6px;font-size:16px}
+  .tag span{display:none}
+  .status{font-size:12px;margin-top:4px}
+  .ctrls{top:calc(14px + env(safe-area-inset-top,0px));right:14px;flex-direction:column;gap:10px}
+  .ibtn{width:40px;height:40px;font-size:18px}
+  .ibtn .lbl{display:none}
+  .cv{padding:0;font-size:0;width:40px;justify-content:center}
+  .cv em{font-size:18px;font-style:normal}
+  .dock{left:10px;right:10px;transform:none;bottom:calc(12px + var(--safe-b));gap:5px;padding:6px;justify-content:space-between}
+  .slot{flex:1;width:auto;height:56px;min-width:0}
+  .slot em{font-size:20px}
+  .slot span{font-size:10px}
+  .hint{bottom:calc(96px + var(--safe-b));font-size:8px}
+  .toast{top:auto;bottom:calc(140px + var(--safe-b))}
+  dialog{inset:auto 0 0 0;width:100%;height:68dvh}
+  dialog[open]{animation-name:slideUp}
+  .ph{padding:10px 10px 10px 14px}
+  .ph h2{font-size:11px}
+  .pb{padding:16px 16px calc(28px + var(--safe-b))}
+  .facts,.skills{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .tier{grid-template-columns:34px 1fr;gap:8px}
+  .badge{font-size:15px}
+  .pc{grid-template-columns:92px 1fr;gap:10px}
+}
+@keyframes slideUp{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="loader"><div>☕ brewing the room…<div class="bar"><i></i></div></div></div>
+<div class="deco" id="stars"></div>
+<div class="deco" id="clouds"></div>
+<canvas id="room" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+<div class="fallback"><p>WebGL is off, so the room can't render.<br>Use the buttons below to look around.</p></div>
+
+<header class="ui hero pix">
+  <img class="ava" src="https://avatars.githubusercontent.com/u/71926337?v=4&s=36" alt="" width="64" height="64">
+  <div>
+    <h1>Berke<br>Arastaman</h1>
+    <p class="role"><span id="role">iOS Engineer</span><b class="caret">_</b></p>
+    <div class="status"><i></i>open to work</div>
+  </div>
+</header>
+
+<div class="ui ctrls">
+  <button class="ibtn pix" id="daynight" aria-label="Toggle day and night">☾<span class="lbl">day / night</span></button>
+  <button class="ibtn pix" id="snd" aria-pressed="false" aria-label="Toggle rain and sounds">🌧️<span class="lbl">rain + sound</span></button>
+  <a class="ibtn pix cv" href="cv.pdf" target="_blank" rel="noopener" aria-label="Download CV"><em>📄</em>CV</a>
+</div>
+
+<nav class="ui dock pix" aria-label="Sections">
+  <button class="slot" data-open="about"><small>1</small><em>🪟</em><span>About</span></button>
+  <button class="slot" data-open="experience"><small>2</small><em>📌</em><span>Work</span></button>
+  <button class="slot" data-open="projects"><small>3</small><em>💻</em><span>Projects</span></button>
+  <button class="slot" data-open="skills"><small>4</small><em>🖼️</em><span>Skills</span></button>
+  <button class="slot" data-open="education"><small>5</small><em>📚</em><span>School</span></button>
+  <button class="slot" data-open="contact"><small>6</small><em>☎️</em><span>Contact</span></button>
+</nav>
+
+<div class="ui hint" id="hint">✦ tap the glowing things ✦</div>
+<div class="ui toast pix" id="toast" role="status"></div>
+<div id="tags"></div>
+
+<dialog id="dlg" class="pix" aria-labelledby="dlg-title">
+  <div class="ph">
+    <span class="no" id="dlg-no">01/06</span>
+    <h2 id="dlg-title"></h2>
+    <button id="prev" aria-label="Previous section">◀</button>
+    <button id="next" aria-label="Next section">▶</button>
+    <button id="x" aria-label="Close">✕</button>
+  </div>
+  <div class="pb" id="pb">
+
+    <section data-sec="about" data-title="About me">
+      <p class="lead">Hi! I'm <b>Ercüment Berke Arastaman</b> — Berke for short. I build native <b>iOS &amp; macOS apps in Swift / SwiftUI</b> and web things in <b>TypeScript + React</b>.</p>
+      <p>I studied <b>Computer Education &amp; Instructional Technologies</b> at Hacettepe University, so I care a lot about making software that's easy to understand and genuinely nice to use. I've kept a real festival's website alive for six years, archived a whole anime site before it disappeared, and I can't stop shipping small tools when something annoys me.</p>
+      <div class="facts">
+        <div>📍 Ankara, Türkiye</div><div>🎓 Hacettepe CEIT '26</div>
+        <div>🍎 Swift · SwiftUI · UIKit</div><div>🌐 TypeScript · React</div>
+        <div>🐍 Python automation</div><div>🎮 Godot on weekends</div>
+      </div>
+      <div class="now"><span style="font-size:24px">⚡</span><div><b>Right now:</b> iOS developer (self-employed) and open to full-time roles.</div></div>
+    </section>
+
+    <section data-sec="experience" data-title="Work log" hidden>
+      <h3>▸ Experience</h3>
+      <div class="tl">
+        <article class="entry cur"><header><strong>iOS Developer</strong><time>Oct 2025 – now</time></header>
+          <div class="org">Self-employed · Remote</div>
+          <ul><li>Clean, maintainable architectures tailored to the iOS ecosystem.</li>
+          <li>Interfaces built with an analytical, UX-first approach.</li>
+          <li>Post-release performance monitoring, debugging and version updates.</li></ul></article>
+        <article class="entry"><header><strong>TEYE Web Platform Developer</strong><time>Feb – Jul 2025</time></header>
+          <div class="org">Hacettepe University · Ankara</div>
+          <ul><li>Accessible, academically compliant interfaces in HTML5, CSS &amp; JavaScript.</li>
+          <li>Dynamic data flows and server-side logic in PHP, with AJAX for seamless UX.</li>
+          <li>Brought educational materials into the platform using my instructional-tech background.</li></ul></article>
+        <article class="entry"><header><strong>AI Data Preprocessing Intern</strong><time>Jul – Aug 2024</time></header>
+          <div class="org">SA İnovasyon · Ankara</div>
+          <ul><li>Audio segmentation &amp; isolation to prepare raw recordings for model training.</li>
+          <li>Cleaned training datasets and improved audio quality.</li></ul></article>
+      </div>
+      <h3>▸ Long-running roles</h3>
+      <div class="tl">
+        <article class="entry"><header><strong>hucon.com.tr — Frontend Developer</strong><time>2020 – 2026</time></header>
+          <div class="org">HUCON · Hacettepe University Convention</div>
+          <ul><li>Built and maintained the official site of a large university festival held at Beytepe Congress Centre.</li>
+          <li>UI that matches the festival's sub-culture identity; GitHub-based teamwork.</li></ul></article>
+        <article class="entry"><header><strong>Hacettepe HARUM — Web Maintenance</strong><time>Mar – Apr 2024</time></header>
+          <div class="org">harum.hacettepe.edu.tr</div>
+          <ul><li>Design updates, maintenance and UI/UX tuning for the research centre's site.</li></ul></article>
+      </div>
+      <h3>▸ Volunteering</h3>
+      <div class="tl">
+        <article class="entry"><header><strong>Volunteer — TEGV</strong><time>Feb – Jun 2025</time></header><div class="org">Turkish Education Volunteers Foundation</div></article>
+        <article class="entry"><header><strong>Event Organiser — HUCON-22 &amp; 23</strong><time>2022 – 2023</time></header><div class="org">Hacettepe University Convention · Arts &amp; Culture</div></article>
+      </div>
+    </section>
+
+    <section data-sec="projects" data-title="Project tier list" hidden>
+      <div class="stats" id="stats">
+        <div><b>24</b><span>repos</span></div><div><b>10</b><span>followers</span></div><div><b>★4</b><span>stars</span></div><div><b>2020</b><span>since</span></div>
+      </div>
+      <p>Ranked tier-list style (yes, I also built a tier-list app).</p>
+      <div class="tier"><div class="badge tS">S</div><div class="cards">
+        <a class="pc big" href="https://hucon.com.tr" target="_blank" rel="noopener"><img class="th" src="shots/hucon.png" alt="hucon.com.tr screenshot" loading="lazy"><div class="bd"><b>HUCON website <i>#1</i></b><p>Official site of Hacettepe University Convention (HÜMAT · HUBKFT · HUEST). Built and maintained since 2020, through six editions and 116 commits.</p><div class="chips"><span class="chip l">JavaScript</span><span class="chip r">live</span><span class="chip">6 yrs</span></div></div></a>
+        <a class="pc big" href="https://berke-aras.github.io/turkanime-arsiv/" target="_blank" rel="noopener"><img class="th" src="shots/turkanime.png" alt="TürkAnime archive screenshot" loading="lazy"><div class="bd"><b>turkanime-arsiv <i>#2</i></b><p>When turkanime.tv shut down, I saved its catalogue: 6100+ anime with episode lists in a single-page, serverless, build-free viewer.</p><div class="chips"><span class="chip l">JavaScript</span><span class="chip s">★ 3</span><span class="chip r">live</span></div></div></a>
+        <a class="pc" href="https://github.com/Berke-aras/AnimeFansub-Dizi-Film-Platformu" target="_blank" rel="noopener"><div class="th ph2" style="--c:#6d597a">📺</div><div class="bd"><b>Fansub Platform <i>#3</i></b><p>Full streaming platform for anime, series &amp; films, with a user side and an admin panel. 113 commits.</p><div class="chips"><span class="chip l">PHP · JS</span><span class="chip">admin panel</span><span class="chip">archived</span></div></div></a>
+      </div></div>
+      <div class="tier"><div class="badge tA">A</div><div class="cards">
+        <a class="pc" href="https://berke-aras.github.io/HuconAnimeOdulleri/" target="_blank" rel="noopener"><img class="th" src="shots/awards.png" alt="" loading="lazy"><div class="bd"><b>HUCON Anime Awards <i>#4</i></b><p>Event voting on GitHub Pages + Firestore: no-account anti-fraud, numbered keepsake cards, secure admin.</p><div class="chips"><span class="chip l">JS</span><span class="chip">Firebase</span></div></div></a>
+        <a class="pc" href="https://berke-aras.github.io/animetierlist/" target="_blank" rel="noopener"><img class="th" src="shots/tierlist.png" alt="" loading="lazy"><div class="bd"><b>animetierlist <i>#5</i></b><p>Real-time collaborative tier list: you see your friends' cursors live while you rank.</p><div class="chips"><span class="chip l">React</span><span class="chip">Firebase</span></div></div></a>
+        <a class="pc" href="https://github.com/Berke-aras/AnythingVideoDowloader" target="_blank" rel="noopener"><div class="th ph2" style="--c:#3d405b">🎞️</div><div class="bd"><b>AnythingVideoDownloader <i>#6</i></b><p>In-browser video/audio downloader. Merges HLS/DASH streams and converts with WebAssembly, no server.</p><div class="chips"><span class="chip l">TypeScript</span><span class="chip">WASM</span></div></div></a>
+        <a class="pc" href="https://github.com/Berke-aras/macpil" target="_blank" rel="noopener"><div class="th ph2" style="--c:#52796f">🔋</div><div class="bd"><b>MacPil <i>#7</i></b><p>Native macOS menu-bar app in Swift that shows which apps drain your MacBook's battery.</p><div class="chips"><span class="chip l">Swift</span><span class="chip">macOS</span></div></div></a>
+      </div></div>
+      <div class="tier"><div class="badge tB">B</div><div class="cards">
+        <a class="pc" href="https://github.com/Berke-aras/Parti-Bilet-Yonetim-Sistemi" target="_blank" rel="noopener"><img class="th" src="shots/party.png" alt="" loading="lazy"><div class="bd"><b>Party Ticket System <i>#8</i></b><p>QR-code entry and drink-credit tracking for real parties.</p><div class="chips"><span class="chip l">Python</span><span class="chip">Flask</span></div></div></a>
+        <a class="pc" href="https://github.com/Berke-aras/berke-chatmate-pro" target="_blank" rel="noopener"><div class="th ph2" style="--c:#355070">💬</div><div class="bd"><b>ChatMate Pro <i>#9</i></b><p>VS Code sidebar chat for any OpenAI-compatible API: OpenAI, Ollama, LM Studio and more.</p><div class="chips"><span class="chip l">TypeScript</span><span class="chip">VS Code</span></div></div></a>
+        <a class="pc" href="https://github.com/Berke-aras/BGameLauncher" target="_blank" rel="noopener"><div class="th ph2" style="--c:#9c6644">🎮</div><div class="bd"><b>BGameLauncher <i>#10</i></b><p>One launcher for Steam, Epic, GOG, Ubisoft, Origin &amp; Xbox, with auto-scan.</p><div class="chips"><span class="chip l">Python</span><span class="chip">desktop</span></div></div></a>
+        <a class="pc" href="https://berke-aras.github.io/veri-tabani-ogretici/" target="_blank" rel="noopener"><img class="th" src="shots/sql.png" alt="" loading="lazy"><div class="bd"><b>SQL Tutor <i>#11</i></b><p>Interactive SQL learning guide with a click-to-build query builder and schema viewer.</p><div class="chips"><span class="chip l">HTML · JS</span><span class="chip">edtech</span></div></div></a>
+      </div></div>
+      <div class="tier"><div class="badge tC">C</div><div class="chips" style="align-content:flex-start">
+        <a class="chip" href="https://berke-aras.github.io/PortfolyoOrnekleri" target="_blank" rel="noopener">Y2K portfolio collection</a>
+        <a class="chip" href="https://github.com/Berke-aras/PiyasaAnalizUygulamasi" target="_blank" rel="noopener">Market analysis tool</a>
+        <a class="chip" href="https://github.com/Berke-aras/MiniOyunProjeleri" target="_blank" rel="noopener">Godot mini games</a>
+        <a class="chip" href="https://berke-aras.github.io/Basic-minesweeper/" target="_blank" rel="noopener">Minesweeper</a>
+        <a class="chip" href="https://github.com/Berke-aras/ModernDosyaDonusturucu" target="_blank" rel="noopener">File converter</a>
+        <a class="chip" href="https://github.com/Berke-aras/LinkKisalt" target="_blank" rel="noopener">Link shortener</a>
+      </div></div>
+    </section>
+
+    <section data-sec="skills" data-title="Skill poster" hidden>
+      <div class="skills">
+        <div><h4>🍎 MOBILE</h4>
+          <div class="bar"><span>Swift</span><i style="--n:5"></i></div>
+          <div class="bar"><span>SwiftUI</span><i style="--n:5"></i></div>
+          <div class="bar"><span>UIKit</span><i style="--n:4"></i></div></div>
+        <div><h4>🌐 WEB</h4>
+          <div class="bar"><span>HTML / CSS</span><i style="--n:5"></i></div>
+          <div class="bar"><span>JS / TypeScript</span><i style="--n:5"></i></div>
+          <div class="bar"><span>React + Vite</span><i style="--n:4"></i></div>
+          <div class="bar"><span>Tailwind</span><i style="--n:4"></i></div></div>
+        <div><h4>⚙️ BACKEND &amp; DATA</h4>
+          <div class="bar"><span>Python</span><i style="--n:5"></i></div>
+          <div class="bar"><span>Node.js</span><i style="--n:4"></i></div>
+          <div class="bar"><span>PHP / AJAX</span><i style="--n:4"></i></div>
+          <div class="bar"><span>Firebase</span><i style="--n:4"></i></div>
+          <div class="bar"><span>Flask</span><i style="--n:3"></i></div></div>
+        <div><h4>🎨 DESIGN &amp; PROCESS</h4>
+          <div class="bar"><span>UI/UX design</span><i style="--n:4"></i></div>
+          <div class="bar"><span>Instructional design</span><i style="--n:5"></i></div>
+          <div class="bar"><span>Git / GitHub</span><i style="--n:5"></i></div>
+          <div class="bar"><span>Godot</span><i style="--n:3"></i></div></div>
+      </div>
+      <h3>▸ Also good at</h3>
+      <div class="chips"><span class="chip">Team collaboration</span><span class="chip">Event management</span><span class="chip">Teaching</span><span class="chip">Responsive design</span><span class="chip">SDLC</span><span class="chip">WebAssembly</span><span class="chip">Scraping</span></div>
+    </section>
+
+    <section data-sec="education" data-title="Bookshelf" hidden>
+      <h3>▸ Education</h3>
+      <article class="entry"><header><strong>Hacettepe University</strong><time>2026 · Ankara</time></header>
+        <div class="org">B.Sc. Computer Education &amp; Instructional Technologies (CEIT)</div></article>
+      <article class="entry"><header><strong>Neos Software Academy</strong><time>Apr 2024 · Ankara</time></header>
+        <div class="org">FullStack Web Development Programme</div></article>
+      <h3>▸ Certificates</h3>
+      <article class="entry"><header><strong>Software Expertise Training</strong><time>432 hours</time></header></article>
+      <article class="entry"><header><strong>FullStack Web Development</strong><time>Neos · 2024</time></header></article>
+      <h3>▸ Languages</h3>
+      <div class="bar"><span>🇹🇷 Turkish (native)</span><i style="--n:5"></i></div>
+      <div class="bar"><span>🇬🇧 English (advanced)</span><i style="--n:4"></i></div>
+    </section>
+
+    <section data-sec="contact" data-title="Ring ring!" hidden>
+      <p class="lead">The phone's always on. Say hi! 👋</p>
+      <div class="contact">
+        <button id="copymail"><span class="ic">✉️</span><span>berkearastaman@icloud.com</span><small>copy</small></button>
+        <a href="https://www.linkedin.com/in/ercüment-berke-arastaman-98043a1b7" target="_blank" rel="noopener"><span class="ic">💼</span><span>LinkedIn</span><small>↗</small></a>
+        <a href="https://github.com/Berke-aras" target="_blank" rel="noopener"><span class="ic">🐙</span><span>github.com/Berke-aras</span><small>↗</small></a>
+        <a href="cv.pdf" target="_blank" rel="noopener"><span class="ic">📄</span><span>Download my CV</span><small>PDF</small></a>
+      </div>
+    </section>
+
+  </div>
+</dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const $ = s => document.querySelector(s);
+const dlg = $('#dlg'), toast = $('#toast'), hint = $('#hint'), pb = $('#pb');
+const sections = [...dlg.querySelectorAll('section')];
+const order = sections.map(s => s.dataset.sec);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isSheet = () => matchMedia('(max-width:760px)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- decor ----------
+for (let i = 0; i < 70; i++){ const s = document.createElement('i'); s.style.cssText = `left:${rnd(0,100)}%;top:${rnd(0,100)}%;animation-delay:${rnd(0,3)}s`; $('#stars').append(s); }
+const cloudMap = ['..XXX...', '.XXXXXX.', 'XXXXXXXX'];
+const cloudShadow = cloudMap.flatMap((r, y) => [...r].map((c, x) => c === 'X' ? `${x * 8}px ${y * 8}px currentColor` : null)).filter(Boolean).join(',');
+for (let i = 0; i < 4; i++){ const c = document.createElement('div'); c.className = 'cloud'; c.style.cssText = `top:${8 + i * 22}%;box-shadow:${cloudShadow};animation-duration:${60 + i * 25}s;animation-delay:-${i * 20}s;scale:${1 + (i % 2)}`; $('#clouds').append(c); }
+
+const roles = ['iOS Engineer', 'Web Developer', 'Swift · React', 'Anime archivist', 'Godot tinkerer'];
+let ri = 0;
+setInterval(() => { ri = (ri + 1) % roles.length; const s = roles[ri]; let i = 0; const iv = setInterval(() => { $('#role').textContent = s.slice(0, ++i); if (i >= s.length) clearInterval(iv); }, 45); }, 3400);
+
+let toastT;
+function say(t){ toast.textContent = t; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 2600); }
+
+$('#copymail').onclick = () => navigator.clipboard.writeText('berkearastaman@icloud.com').then(() => say('📋 Email copied!'), () => location.href = 'mailto:berkearastaman@icloud.com');
+
+Promise.all(['', '/repos?per_page=100'].map(p => fetch('https://api.github.com/users/Berke-aras' + p).then(r => r.ok ? r.json() : Promise.reject())))
+  .then(([u, repos]) => {
+    const stars = repos.reduce((s, r) => s + r.stargazers_count, 0);
+    $('#stats').innerHTML = `<div><b>${u.public_repos}</b><span>repos</span></div><div><b>${u.followers}</b><span>followers</span></div><div><b>★${stars}</b><span>stars</span></div><div><b>${u.created_at.slice(0, 4)}</b><span>since</span></div>`;
+  }).catch(() => {});
+
+// ---------- sound ----------
+let ac, rainGain, soundOn = false, raining = false;
+function blip(f = 660, d = 0.07, type = 'square', up = 1.5){
+  if (!soundOn) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * up, t + d);
+  g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
+}
+function setSound(on){
+  soundOn = raining = on;
+  $('#snd').setAttribute('aria-pressed', on);
+  if (on){
+    ac ??= new AudioContext(); ac.resume();
+    if (!rainGain){
+      const n = ac.sampleRate * 4, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); let b = 0;
+      for (let i = 0; i < n; i++){ const w = Math.random() * 2 - 1; b = (b + 0.02 * w) / 1.02; d[i] = w * 0.22 + b * 2.4 + (Math.random() < 0.0003 ? rnd(-0.5, 0.5) : 0); }
+      const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+      const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180;
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+      rainGain = ac.createGain(); rainGain.gain.value = 0;
+      src.connect(hp).connect(lp).connect(rainGain).connect(ac.destination); src.start();
+    }
+    rainGain.gain.setTargetAtTime(0.4, ac.currentTime, 0.6);
+    say('🌧️ cozy mode on');
+  } else if (rainGain) rainGain.gain.setTargetAtTime(0, ac.currentTime, 0.3);
+}
+$('#snd').onclick = () => setSound(!soundOn);
+
+// ---------- panel ----------
+let current = null;
+function open(name){
+  current = name;
+  sections.forEach(s => s.hidden = s.dataset.sec !== name);
+  const s = sections.find(s => s.dataset.sec === name);
+  $('#dlg-title').textContent = s.dataset.title;
+  $('#dlg-no').textContent = String(order.indexOf(name) + 1).padStart(2, '0') + '/06';
+  document.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-current', b.dataset.open === name));
+  pb.scrollTop = 0;
+  if (!dlg.open) dlg.showModal();
+  document.body.classList.add('panel');
+  hint.style.opacity = 0;
+  blip(520, 0.08, 'square', 1.6);
+  focusOn?.(name);
+}
+const step = d => open(order[(order.indexOf(current) + d + order.length) % order.length]);
+$('#x').onclick = () => dlg.close();
+$('#prev').onclick = () => step(-1);
+$('#next').onclick = () => step(1);
+dlg.addEventListener('close', () => {
+  current = null; document.body.classList.remove('panel');
+  document.querySelectorAll('.slot').forEach(b => b.setAttribute('aria-current', false));
+  blip(660, 0.06, 'square', 0.6); focusOn?.(null);
+});
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(b.dataset.open));
+addEventListener('keydown', e => {
+  if (dlg.open && e.key === 'ArrowRight') step(1);
+  else if (dlg.open && e.key === 'ArrowLeft') step(-1);
+  else if (order[+e.key - 1] && !e.metaKey && !e.ctrlKey) open(order[+e.key - 1]);
+});
+let focusOn;
+
+// ---------- renderer ----------
+const canvas = $('#room');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); }
+catch { document.body.classList.add('no-gl'); $('#loader').classList.add('gone'); throw new Error('no webgl'); }
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+
+const scene = new THREE.Scene();
+const room = new THREE.Group(); scene.add(room);
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+
+// ---------- geometry helpers (merged per piece = few draw calls) ----------
+const _c = new THREE.Color();
+function part(L, geo, color, x, y, z, ry = 0, rx = 0, rz = 0){
+  geo = geo.index ? geo.toNonIndexed() : geo;
+  if (rx) geo.rotateX(rx); if (rz) geo.rotateZ(rz); if (ry) geo.rotateY(ry);
+  geo.translate(x, y, z);
+  _c.set(color); const n = geo.attributes.position.count, col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++){ col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b; }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  L.push(geo);
+}
+const B = (L, w, h, d, c, x, y, z, ry, rx, rz) => part(L, new THREE.BoxGeometry(w, h, d), c, x, y + h / 2, z, ry, rx, rz);
+const C = (L, r, h, c, x, y, z, seg = 8, rt = r, rx, rz) => part(L, new THREE.CylinderGeometry(rt, r, h, seg), c, x, y + h / 2, z, 0, rx, rz);
+const I = (L, r, c, x, y, z) => part(L, new THREE.IcosahedronGeometry(r), c, x, y, z);
+function bake(L, parent, cast = true){
+  const m = new THREE.Mesh(mergeGeometries(L), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m;
+}
+function tex(cv){ const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return t; }
+function canvasOf(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw?.(c.getContext('2d'), w, h); return c; }
+
+const pieces = [];
+function piece(t0, mode = 'drop', parent = room){ const g = new THREE.Group(); g.userData = { t0, mode, lift: 0, liftT: 0 }; parent.add(g); pieces.push(g); return g; }
+
+const hots = [], tagsEl = $('#tags');
+function hot(section, label, gemPos, focus, t0, mode = 'drop', parent = room){
+  const g = piece(t0, mode, parent);
+  Object.assign(g.userData, { section, label, focus: new THREE.Vector3(...focus), canLift: mode === 'drop' });
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.17), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+  gem.position.set(...gemPos); gem.scale.setScalar(0.001); g.add(gem); g.userData.gem = gem; g.userData.gy = gemPos[1];
+  const t = document.createElement('button'); t.className = 'tag' + (section === 'cat' ? ' minor' : ''); const [ic, ...rest] = label.split(' '); t.innerHTML = `<em>${ic}</em><span> ${rest.join(' ')}</span>`; t.setAttribute('aria-label', rest.join(' '));
+  t.onclick = () => activate(g); tagsEl.append(t); g.userData.tag = t;
+  hots.push(g); return g;
+}
+
+// ---------- room ----------
+const WALL = '#b8c9a3', WOOD = '#8b5a3c', TRIM = '#6e4430', FRAME = '#f1e3c6';
+const winX = 0.8, winY = 3.4, winW = 2.4, winH = 2.2;
+const wl = winX - winW / 2, wr = winX + winW / 2, wb = winY - winH / 2, wt = winY + winH / 2;
+
+const shell = piece(0, 'grow');
+{
+  const L = [];
+  const plank = ['#a8744f', '#9a6846', '#b07d55', '#a06d4a'];
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 2; j++){ B(L, 5, 0.2, 0.98, pick(plank), -2.5 + j * 5, -0.2, -4.5 + i); }
+  B(L, 10, 0.18, 10, '#6e4430', 0, -0.22, 0);
+  B(L, wl + 5.3, 6, 0.3, WALL, (wl - 5.3) / 2, 0, -5.15);
+  B(L, 5 - wr, 6, 0.3, WALL, (wr + 5) / 2, 0, -5.15);
+  B(L, winW, wb, 0.3, WALL, winX, 0, -5.15);
+  B(L, winW, 6 - wt, 0.3, WALL, winX, wt, -5.15);
+  B(L, 0.3, 6, 10, WALL, -5.15, 0, 0);
+  B(L, 10, 1.4, 0.06, WOOD, 0, 0, -4.97); B(L, 10, 0.12, 0.12, TRIM, 0, 1.4, -4.95);
+  B(L, 0.06, 1.4, 10, WOOD, -4.97, 0, 0); B(L, 0.12, 0.12, 10, TRIM, -4.95, 1.4, 0);
+  for (let x = -4.5; x < 5; x += 1) B(L, 0.04, 1.3, 0.02, TRIM, x, 0, -4.93);
+  for (let z = -4.5; z < 5; z += 1) B(L, 0.02, 1.3, 0.04, TRIM, -4.93, 0, z);
+  B(L, 10.3, 0.15, 0.15, FRAME, -0.15, 5.85, -4.93); B(L, 0.15, 0.15, 10, FRAME, -4.93, 5.85, 0);
+  B(L, winW + 0.3, 0.15, 0.4, FRAME, winX, wt, -5.05); B(L, winW + 0.5, 0.15, 0.6, FRAME, winX, wb - 0.15, -4.95);
+  B(L, 0.15, winH, 0.4, FRAME, wl - 0.07, wb, -5.05); B(L, 0.15, winH, 0.4, FRAME, wr + 0.07, wb, -5.05);
+  B(L, 0.08, winH, 0.08, FRAME, winX, wb, -5.15); B(L, winW, 0.08, 0.08, FRAME, winX, winY - 0.04, -5.15);
+  for (let k = 0; k < 3; k++){ B(L, 0.18, winH + 0.6, 0.1, k % 2 ? '#b23a48' : '#d1495b', wl - 0.6 + k * 0.17, wb - 0.4, -4.85 + k * 0.03); B(L, 0.18, winH + 0.6, 0.1, k % 2 ? '#b23a48' : '#d1495b', wr + 0.26 + k * 0.17, wb - 0.4, -4.85 + k * 0.03); }
+  B(L, winW + 1.8, 0.08, 0.08, TRIM, winX, wt + 0.25, -4.85);
+  // wall shelf with tiny things
+  B(L, 1.6, 0.08, 0.4, TRIM, -2.5, 3.6, -4.8);
+  C(L, 0.12, 0.25, '#81b29a', -3.0, 3.68, -4.8, 8); I(L, 0.16, '#6a994e', -3.0, 4.05, -4.8);
+  B(L, 0.18, 0.4, 0.3, '#3d405b', -2.6, 3.68, -4.8); B(L, 0.15, 0.32, 0.3, '#e07a5f', -2.42, 3.68, -4.8); B(L, 0.3, 0.3, 0.06, '#f2cc8f', -2.0, 3.68, -4.75, 0, -0.2);
+  bake(L, shell);
+}
+// sky (rain-capable, redrawn into one texture)
+function city(g, w, h, body, lit){
+  let x = 0; const seed = [7, 4, 9, 5, 12, 6, 8, 5, 10, 6];
+  for (let i = 0; x < w; i++){
+    const bw = 4 + (seed[i % 10] % 4), bh = 6 + seed[i % 10];
+    g.fillStyle = body; g.fillRect(x, h - bh, bw, bh);
+    g.fillStyle = lit; for (let yy = h - bh + 2; yy < h - 1; yy += 2) for (let xx = x + 1; xx < x + bw - 1; xx += 2) if ((xx * 7 + yy * 3 + i) % 5 < 2) g.fillRect(xx, yy, 1, 1);
+    x += bw + 1;
+  }
+  g.fillStyle = body; g.fillRect(20, h - 22, 2, 22); g.fillRect(18, h - 15, 6, 3); g.fillStyle = '#ff5d5d'; g.fillRect(20, h - 23, 2, 1);
+}
+const skyNight = canvasOf(48, 44, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#141533'); gr.addColorStop(1, '#4a3f6b'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fff'; for (let i = 0; i < 40; i++) g.fillRect(Math.random() * w | 0, Math.random() * h * .7 | 0, 1, 1);
+  g.fillStyle = '#f6efc9'; g.beginPath(); g.arc(34, 9, 4, 0, 7); g.fill(); g.fillStyle = '#20214a'; g.beginPath(); g.arc(36, 8, 3.4, 0, 7); g.fill();
+  city(g, w, h, '#1b1830', '#ffd27a');
+});
+const skyDay = canvasOf(48, 44, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6cb7e0'); gr.addColorStop(1, '#d9f1ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fff'; [[6, 8, 12], [26, 14, 10], [36, 5, 8]].forEach(([x, y, l]) => { g.fillRect(x, y, l, 2); g.fillRect(x + 2, y - 2, l - 5, 2); });
+  g.fillStyle = '#ffe28a'; g.fillRect(38, 2, 5, 5);
+  city(g, w, h, '#7d8fa6', '#a9b8cb');
+});
+const skyCv = canvasOf(48, 44), skyG = skyCv.getContext('2d'), skyTex = tex(skyCv);
+function drawSky(t = 0){
+  skyG.drawImage(night ? skyNight : skyDay, 0, 0);
+  if (raining){
+    skyG.fillStyle = night ? 'rgba(10,10,30,.35)' : 'rgba(70,85,105,.45)'; skyG.fillRect(0, 0, 48, 44);
+    skyG.fillStyle = night ? 'rgba(170,190,255,.55)' : 'rgba(235,245,255,.75)';
+    for (let i = 0; i < 26; i++){ const y = ((i * 37 + t * 46 * (1 + (i % 3) * 0.3)) % 52) - 6, x = (i * 11.3 + y * 0.35) % 48; skyG.fillRect(x | 0, y | 0, 1, 3); }
+  }
+  skyTex.needsUpdate = true;
+}
+const winHot = hot('about', '🪟 About me', [winX, wt + 0.75, -4.6], [winX, 3.2, -4.6], 0, 'none', shell);
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4), new THREE.MeshBasicMaterial({ map: skyTex }));
+sky.position.set(winX, winY - 0.3, -5.7); winHot.add(sky);
+{
+  const L = []; C(L, 0.14, 0.22, '#c8553d', winX + 0.7, wb, -4.85); for (let i = 0; i < 3; i++) I(L, 0.14, '#5a8f5a', winX + 0.7 + rnd(-.08, .08), wb + 0.34 + i * 0.07, -4.85);
+  B(L, 0.3, 0.12, 0.2, '#f4f1de', winX - 0.6, wb, -4.85); B(L, 0.26, 0.1, 0.18, '#e07a5f', winX - 0.6, wb + 0.12, -4.85);
+  bake(L, winHot);
+}
+// light shaft through the window (fake volumetric, additive)
+const sunDir = new THREE.Vector3(-4, -11, 16);
+{
+  const toFloor = (x, y) => { const s = y / 11; return [x - 4 * s, 0.02, -5 + 16 * s]; };
+  const A = [wl, wb, -5], Bp = [wr, wb, -5], Cp = [wr, wt, -5], D = [wl, wt, -5];
+  const fA = toFloor(wl, wb), fB = toFloor(wr, wb), fC = toFloor(wr, wt), fD = toFloor(wl, wt);
+  const quads = [[A, Bp, fB, fA], [D, Cp, fC, fD], [A, D, fD, fA], [Bp, Cp, fC, fB]];
+  const pos = [], col = [];
+  for (const [a, b, c, d] of quads){ for (const v of [a, b, c, a, c, d]){ pos.push(...v); const k = v[2] === -5 ? 0.09 : 0; col.push(k, k, k); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  var shaft = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  shell.add(shaft);
+}
+// fairy lights (one instanced mesh)
+const fairyCols = ['#ffd166', '#ef476f', '#06d6a0', '#7bdff2', '#f4a261'].map(c => new THREE.Color(c));
+const fairy = new THREE.InstancedMesh(new THREE.BoxGeometry(0.11, 0.11, 0.11), new THREE.MeshBasicMaterial(), 37);
+{
+  const m = new THREE.Matrix4();
+  for (let i = 0; i < 37; i++){
+    const back = i < 19, t = back ? i / 18 : (i - 18) / 18, y = 5.55 - Math.sin(t * Math.PI * 3) ** 2 * 0.35;
+    m.makeTranslation(back ? -5 + t * 10 : -4.85, y, back ? -4.85 : -5 + t * 10); fairy.setMatrixAt(i, m); fairy.setColorAt(i, fairyCols[i % 5]);
+  }
+  shell.add(fairy);
+}
+
+// desk + computer = projects
+const desk = hot('projects', '💻 Projects', [-2.5, 3.3, -4.4], [-2.4, 2.2, -4.2], 0.55);
+{
+  const L = [];
+  B(L, 2.9, 0.12, 1.4, '#a0693f', -2.4, 1.5, -4.2);
+  [[-3.75, -4.8], [-1.05, -4.8], [-3.75, -3.6], [-1.05, -3.6]].forEach(([x, z]) => B(L, 0.12, 1.5, 0.12, '#7a4b2e', x, 0, z));
+  B(L, 0.8, 0.9, 1.2, '#94603a', -1.5, 0.55, -4.25); B(L, 0.3, 0.06, 0.04, '#f2cc8f', -1.5, 1.0, -3.63); B(L, 0.3, 0.06, 0.04, '#f2cc8f', -1.5, 0.7, -3.63);
+  B(L, 0.18, 0.35, 0.18, '#3d405b', -2.6, 1.62, -4.6); B(L, 0.5, 0.04, 0.35, '#3d405b', -2.6, 1.62, -4.6);
+  B(L, 1.6, 1.0, 0.14, '#3d405b', -2.6, 1.95, -4.6);
+  B(L, 0.95, 0.05, 0.32, '#e9e3d5', -2.6, 1.62, -3.9); for (let i = 0; i < 4; i++) B(L, 0.8, 0.012, 0.04, '#b9b1a0', -2.6, 1.67, -4.02 + i * 0.07);
+  B(L, 0.16, 0.04, 0.24, '#e9e3d5', -1.95, 1.62, -3.9);
+  C(L, 0.11, 0.24, '#e07a5f', -1.45, 1.62, -3.85, 10); B(L, 0.04, 0.12, 0.1, '#e07a5f', -1.32, 1.68, -3.85);
+  B(L, 0.2, 0.025, 0.38, '#222', -1.75, 1.62, -4.3, 0.3);
+  C(L, 0.18, 0.05, '#2f3e46', -3.55, 1.62, -4.55, 10); B(L, 0.05, 0.8, 0.05, '#2f3e46', -3.55, 1.65, -4.55, 0, 0, -0.25);
+  C(L, 0.25, 0.3, '#f2cc8f', -3.35, 2.3, -4.5, 10, 0.08, 0, 0.5);
+  B(L, 0.35, 0.05, 0.25, '#f4f1de', -3.2, 1.62, -3.75, 0.4); B(L, 0.3, 0.05, 0.22, '#a8dadc', -3.2, 1.67, -3.75, 0.2);
+  bake(L, desk);
+}
+const codeCv = canvasOf(64, 40), codeG = codeCv.getContext('2d'), codeTex = tex(codeCv);
+const codeLines = Array.from({ length: 14 }, () => ({ ind: pick([0, 0, 4, 4, 8, 12]), segs: Array.from({ length: 1 + (Math.random() * 3 | 0) }, () => [rnd(4, 14) | 0, pick(['#e07a5f', '#81b29a', '#f2cc8f', '#a8dadc', '#cdb4db'])]) }));
+let codeTick = 0;
+function drawCode(){
+  codeG.fillStyle = '#1d1f33'; codeG.fillRect(0, 0, 64, 40); codeG.fillStyle = '#2a2d4a'; codeG.fillRect(0, 0, 64, 3);
+  ['#ef476f', '#ffd166', '#06d6a0'].forEach((c, i) => { codeG.fillStyle = c; codeG.fillRect(2 + i * 3, 1, 2, 1); });
+  for (let i = 0; i < 10; i++){ const L = codeLines[(i + codeTick) % codeLines.length]; let x = 3 + L.ind; for (const [len, c] of L.segs){ codeG.fillStyle = c; codeG.fillRect(x, 5 + i * 3, len, 2); x += len + 2; } }
+  if (codeTick % 2){ codeG.fillStyle = '#fff'; codeG.fillRect(3, 36, 3, 2); }
+  codeTex.needsUpdate = true;
+}
+drawCode(); setInterval(() => { codeTick++; drawCode(); }, 700);
+{
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.44, 0.86), new THREE.MeshBasicMaterial({ map: codeTex }));
+  screen.position.set(-2.6, 2.45, -4.52); desk.add(screen);
+  const ph = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.33), new THREE.MeshBasicMaterial({ color: '#7ec4cf' }));
+  ph.rotation.set(-Math.PI / 2, 0, 0.3); ph.position.set(-1.75, 1.65, -4.3); desk.add(ph);
+}
+const deskLight = new THREE.PointLight('#ffb36b', 6, 6, 1.4); deskLight.position.set(-3.2, 2.2, -4.2); room.add(deskLight);
+const monitorGlow = new THREE.PointLight('#8fb8ff', 2, 3, 1.5); monitorGlow.position.set(-2.6, 2.4, -3.8); room.add(monitorGlow);
+
+// chair
+{ const g = piece(0.65), L = [];
+  B(L, 0.9, 0.12, 0.85, '#3d405b', -2.5, 0.85, -3.1); B(L, 0.1, 0.85, 0.1, '#2b2d42', -2.5, 0, -3.1);
+  for (let k = 0; k < 4; k++) B(L, 0.7, 0.05, 0.08, '#2b2d42', -2.5, 0.02, -3.1, k * Math.PI / 4);
+  B(L, 0.85, 0.7, 0.12, '#3d405b', -2.5, 0.97, -2.66); B(L, 0.6, 0.4, 0.13, '#e07a5f', -2.5, 1.1, -2.66);
+  bake(L, g); }
+
+// bookshelf = education
+const shelf = hot('education', '📚 Education', [-4.6, 4.9, -1.2], [-4.6, 2.3, -1.2], 0.7);
+{
+  const L = [], SH = '#7a4b2e', z0 = -2.4, z1 = 0;
+  B(L, 0.7, 4.2, 0.1, SH, -4.65, 0, z0 + 0.05); B(L, 0.7, 4.2, 0.1, SH, -4.65, 0, z1 - 0.05); B(L, 0.05, 4.2, 2.4, '#5e3a24', -4.97, 0, -1.2);
+  const books = ['#e07a5f', '#81b29a', '#f2cc8f', '#3d405b', '#d1495b', '#6d597a', '#edae49', '#00798c', '#f4f1de'];
+  for (let s = 0; s < 4; s++){
+    const y = 0.15 + s * 1.0; B(L, 0.7, 0.08, 2.3, SH, -4.65, y - 0.08, -1.2);
+    let z = z0 + 0.15;
+    while (z < z1 - 0.3){
+      const w = rnd(0.12, 0.22), h = rnd(0.55, 0.85);
+      if (Math.random() < 0.08){ z += 0.3; continue; }
+      const c = pick(books); B(L, 0.5, h, w, c, -4.62, y, z + w / 2, 0, Math.random() < 0.1 ? 0.12 : 0);
+      B(L, 0.51, 0.04, w + 0.005, '#f2cc8f', -4.62, y + h * 0.7, z + w / 2);
+      z += w + 0.01;
+    }
+  }
+  B(L, 0.7, 0.08, 2.4, SH, -4.65, 4.15, -1.2);
+  C(L, 0.16, 0.25, '#c8553d', -4.6, 4.23, -0.5); I(L, 0.2, '#5a8f5a', -4.6, 4.6, -0.5);
+  B(L, 0.5, 0.06, 0.5, '#22223b', -4.6, 4.5, -1.8, 0.6); C(L, 0.15, 0.22, '#22223b', -4.6, 4.28, -1.8); B(L, 0.03, 0.25, 0.03, '#ffd166', -4.45, 4.3, -1.6);
+  bake(L, shelf);
+}
+
+// corkboard = experience
+const cork = hot('experience', '📌 Work log', [-4.6, 4.95, 2.2], [-4.7, 3.5, 2.2], 0.8);
+{
+  const L = [];
+  B(L, 0.08, 1.9, 2.9, TRIM, -4.96, 2.55, 2.2); B(L, 0.06, 1.7, 2.7, '#c99a63', -4.92, 2.65, 2.2);
+  const notes = ['#f2cc8f', '#f4a6a6', '#a8dadc', '#fdfcdc', '#b5e48c'];
+  [[3.6, 1.2], [3.7, 1.9], [3.5, 2.6], [3.0, 3.2], [2.9, 1.5], [2.95, 2.4], [3.75, 3.2]].forEach(([y, z], i) => {
+    B(L, 0.02, 0.5, 0.55, notes[i % 5], -4.88, y - 0.25, z, 0, rnd(-0.15, 0.15));
+    B(L, 0.03, 0.03, 0.35, '#3b2a1e', -4.86, y - 0.05, z); B(L, 0.03, 0.03, 0.25, '#3b2a1e', -4.86, y - 0.15, z - 0.05);
+    B(L, 0.05, 0.06, 0.06, '#d1495b', -4.86, y + 0.15, z);
+  });
+  bake(L, cork);
+}
+
+// poster = skills
+const poster = hot('skills', '🖼️ Skills', [3.7, 5.35, -4.6], [3.7, 4.0, -4.8], 0.85);
+{
+  const L = []; B(L, 1.5, 1.9, 0.08, '#3b2a1e', 3.7, 3.2, -4.97); bake(L, poster);
+  const art = tex(canvasOf(24, 30, (g, w, h) => {
+    g.fillStyle = '#f6e7c8'; g.fillRect(0, 0, w, h); g.fillStyle = '#f4a261'; g.fillRect(0, 0, w, 14);
+    g.fillStyle = '#ffd166'; g.fillRect(14, 4, 5, 5);
+    g.fillStyle = '#6d597a'; for (let x = 0; x < w; x++) g.fillRect(x, 14 - Math.max(0, 6 - Math.abs(x - 8)), 1, 20);
+    g.fillStyle = '#3d405b'; for (let x = 0; x < w; x++) g.fillRect(x, 16 - Math.max(0, 5 - Math.abs(x - 18)), 1, 20);
+    g.fillStyle = '#81b29a'; g.fillRect(0, 19, w, 3);
+    g.fillStyle = '#3b2a1e'; [[3, 24, 18], [3, 27, 12]].forEach(([x, y, l]) => g.fillRect(x, y, l, 1));
+  }));
+  const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.7), new THREE.MeshLambertMaterial({ map: art }));
+  pm.position.set(3.7, 4.15, -4.92); poster.add(pm);
+}
+
+// bed
+{ const g = piece(0.45), L = [];
+  B(L, 2.2, 0.45, 3.1, '#94603a', 3.8, 0, -3.35); B(L, 2.2, 1.5, 0.15, '#7a4b2e', 3.8, 0, -4.85); B(L, 2.2, 0.12, 0.25, '#94603a', 3.8, 1.5, -4.85);
+  B(L, 2.05, 0.3, 2.95, '#f4f1de', 3.8, 0.45, -3.35);
+  B(L, 2.12, 0.34, 2.0, '#e07a5f', 3.8, 0.45, -2.85);
+  for (let k = 0; k < 4; k++) B(L, 2.13, 0.345, 0.12, '#f2cc8f', 3.8, 0.45, -3.6 + k * 0.5);
+  B(L, 1.3, 0.25, 0.55, '#fdfcdc', 3.8, 0.75, -4.4); B(L, 0.6, 0.35, 0.2, '#81b29a', 4.3, 0.75, -4.1, 0.3, 0.2);
+  bake(L, g); }
+
+// nightstand + telephone = contact
+const tel = hot('contact', '☎️ Contact', [2.2, 2.05, -4.4], [2.2, 1.1, -4.4], 0.9);
+{
+  const L = [];
+  B(L, 0.7, 0.9, 0.65, '#a0693f', 2.2, 0, -4.5); B(L, 0.3, 0.05, 0.04, '#f2cc8f', 2.2, 0.55, -4.16);
+  B(L, 0.42, 0.16, 0.32, '#d1495b', 2.2, 0.9, -4.45); B(L, 0.5, 0.08, 0.12, '#b23a48', 2.2, 1.08, -4.45);
+  B(L, 0.08, 0.1, 0.12, '#b23a48', 2.0, 1.02, -4.45); B(L, 0.08, 0.1, 0.12, '#b23a48', 2.4, 1.02, -4.45);
+  C(L, 0.09, 0.02, '#fdfcdc', 2.2, 1.0, -4.29, 10, 0.09, Math.PI / 2);
+  bake(L, tel);
+}
+
+// rug
+{ const g = piece(0.35), L = [];
+  C(L, 2.2, 0.03, '#b5566b', 0.8, 0, 0.6, 20); C(L, 1.6, 0.035, '#e9c46a', 0.8, 0, 0.6, 20); C(L, 1.2, 0.04, '#b5566b', 0.8, 0, 0.6, 20); C(L, 0.5, 0.045, '#f4f1de', 0.8, 0, 0.6, 20);
+  bake(L, g, false); }
+
+// cat
+const cat = hot('cat', '🐾 Pixel the cat', [1.2, 1.35, 1.0], [1.2, 0.5, 1.0], 1.25);
+const catBody = new THREE.Group(); cat.add(catBody); catBody.position.set(1.2, 0.04, 1.0);
+{
+  const L = [];
+  B(L, 0.85, 0.4, 0.55, '#f4a261', 0, 0, 0); B(L, 0.86, 0.1, 0.3, '#e76f51', 0, 0.3, 0); B(L, 0.12, 0.41, 0.56, '#e76f51', -0.15, 0, 0);
+  B(L, 0.38, 0.34, 0.4, '#f4a261', 0.5, 0.02, 0.12);
+  B(L, 0.1, 0.12, 0.08, '#e76f51', 0.5, 0.36, -0.02); B(L, 0.1, 0.12, 0.08, '#e76f51', 0.5, 0.36, 0.26);
+  B(L, 0.02, 0.03, 0.1, '#3b2a1e', 0.7, 0.2, 0.04); B(L, 0.02, 0.03, 0.1, '#3b2a1e', 0.7, 0.2, 0.22); B(L, 0.02, 0.04, 0.05, '#f4a6a6', 0.7, 0.12, 0.13);
+  bake(L, catBody);
+}
+const tail = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.12).translate(-0.35, 0, 0), new THREE.MeshLambertMaterial({ color: '#e76f51' }));
+tail.position.set(-0.4, 0.08, 0.2); tail.castShadow = true; catBody.add(tail);
+
+// plant + floor lamp + stool with records
+{ const g = piece(1.0), L = [];
+  C(L, 0.38, 0.6, '#c8553d', -4.1, 0, 4.1, 10, 0.45); B(L, 0.95, 0.06, 0.06, '#a8452f', -4.1, 0.5, 4.1, Math.PI / 4);
+  [[0, 1.0, 0, 0.45], [0.3, 1.4, 0.1, 0.35], [-0.25, 1.3, -0.2, 0.38], [0.05, 1.8, -0.1, 0.3], [-0.3, 0.9, 0.3, 0.3], [0.3, 0.85, -0.25, 0.25]].forEach(([x, y, z, r]) => I(L, r, pick(['#5a8f5a', '#4a7c59', '#6a994e']), -4.1 + x, y, 4.1 + z));
+  B(L, 0.9, 0.5, 0.9, '#7a4b2e', -3.9, 0, 2.6); B(L, 0.95, 0.06, 0.95, '#94603a', -3.9, 0.5, 2.6);
+  C(L, 0.38, 0.03, '#1b1b1b', -3.9, 0.56, 2.6, 16); C(L, 0.12, 0.035, '#e07a5f', -3.9, 0.56, 2.6, 10);
+  B(L, 0.12, 0.04, 0.4, '#ccc', -3.6, 0.6, 2.4, 0.6);
+  bake(L, g); }
+{ const g = piece(1.05), L = [];
+  C(L, 0.3, 0.06, '#2f3e46', 4.3, 0, -0.9, 10); C(L, 0.04, 3.0, '#2f3e46', 4.3, 0.06, -0.9, 6); C(L, 0.45, 0.5, '#fdfcdc', 4.3, 2.9, -0.9, 10, 0.3);
+  bake(L, g); }
+const floorLight = new THREE.PointLight('#ffc98b', 9, 9, 1.3); floorLight.position.set(4.3, 2.8, -0.9); room.add(floorLight);
+
+// steam + dust
+const steam = Array.from({ length: 4 }, (_, i) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0 }));
+  m.userData.o = i / 4; room.add(m); return m;
+});
+const dustN = 36, dp = new Float32Array(dustN * 3), dustGeo = new THREE.BufferGeometry();
+for (let i = 0; i < dustN; i++){ const s = rnd(0.05, 0.95); dp[i * 3] = rnd(wl, wr) - 4 * s * rnd(0.2, 0.4) * 2; dp[i * 3 + 1] = rnd(0.3, 4.2); dp[i * 3 + 2] = rnd(-4.6, 1.2); }
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: '#fff3c4', size: 1, sizeAttenuation: false, transparent: true, opacity: 0.6 }));
+room.add(dust);
+
+// lights
+const hemi = new THREE.HemisphereLight('#c9b8ff', '#3b2a1e', 1); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#9fb4ff', 2);
+sun.position.copy(sunDir).multiplyScalar(-1.2).add(new THREE.Vector3(winX, 0, 0)); sun.target.position.set(winX, 0, 0); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.002; sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 50 });
+
+let night;
+function setTime(n){
+  night = n;
+  hemi.color.set(n ? '#8d7fc4' : '#fff4e0'); hemi.groundColor.set(n ? '#2a1d14' : '#7a5a40'); hemi.intensity = n ? 0.85 : 1.7;
+  sun.color.set(n ? '#9bb0ff' : '#ffe3a8'); sun.intensity = n ? 2.4 : 4.5;
+  shaft.material.color.set(n ? '#8fa8ff' : '#ffe2a0');
+  deskLight.intensity = n ? 7 : 1.5; floorLight.intensity = n ? 10 : 1.5; monitorGlow.intensity = n ? 2.5 : 0.5;
+  fairy.visible = n;
+  dust.material.opacity = n ? 0.4 : 0.7;
+  document.body.classList.toggle('day', !n);
+  document.querySelector('meta[name=theme-color]').content = n ? '#1b1730' : '#a9dcf2';
+  $('#daynight').firstChild.textContent = n ? '☀' : '☾';
+  drawSky();
+}
+const hr = new Date().getHours(); setTime(hr < 7 || hr >= 19);
+$('#daynight').onclick = () => { setTime(!night); blip(night ? 440 : 880, 0.1, 'triangle', night ? 0.7 : 1.4); };
+
+// ---------- camera rig ----------
+const BASE_T = new THREE.Vector3(0, 2, 0), OFFSET = new THREE.Vector3(20, 16.5, 20), Y = new THREE.Vector3(0, 1, 0);
+const cam = { t: BASE_T.clone(), z: 1, p: 0 };
+let tw = null, half = 7.2, W = innerWidth, H = innerHeight, panelPx = 0;
+const ease = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+function flyTo(t, z, p, dur = 750){ tw = { a: { t: cam.t.clone(), z: cam.z, p: cam.p }, b: { t, z, p }, s: performance.now(), d: reduced ? 1 : dur }; }
+focusOn = name => {
+  const g = hots.find(h => h.userData.section === name);
+  if (!g) return flyTo(BASE_T.clone(), 1, 0);
+  panelPx = isSheet() ? dlg.offsetHeight : dlg.offsetWidth + 22;
+  flyTo(g.userData.focus.clone(), isSheet() ? 1.7 : 1.8, 1);
+};
+const look = new THREE.Vector2(), lookT = new THREE.Vector2(), _o = new THREE.Vector3();
+function updateCamera(){
+  const a = W / H;
+  _o.copy(OFFSET).applyAxisAngle(Y, look.x * 0.14); _o.y -= look.y * 3;
+  camera.position.copy(cam.t).add(_o); camera.lookAt(cam.t);
+  camera.zoom = cam.z;
+  const fw = 2 * half * a / cam.z, fh = 2 * half / cam.z, sheet = isSheet();
+  const sx = sheet ? 0 : panelPx / 2 / W * fw * cam.p, sy = sheet ? -panelPx / 2 / H * fh * cam.p : 0;
+  camera.left = -half * a + sx; camera.right = half * a + sx; camera.top = half + sy; camera.bottom = -half + sy;
+  camera.updateProjectionMatrix();
+}
+function resize(){
+  W = innerWidth; H = innerHeight;
+  const px = Math.max(2, Math.round(Math.min(W, H * 1.4) / 360));
+  renderer.setSize(Math.ceil(W / px), Math.ceil(H / px), false);
+  half = W / H < 0.8 ? 6.1 / (W / H) : Math.max(7.2, 7.3 / (W / H));
+  if (current) panelPx = isSheet() ? dlg.offsetHeight : dlg.offsetWidth + 22;
+}
+addEventListener('resize', resize); resize();
+
+// ---------- interaction ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let hovered = null;
+function pickAt(cx, cy){
+  ndc.set(cx / W * 2 - 1, -(cy / H) * 2 + 1); ray.setFromCamera(ndc, camera);
+  let o = ray.intersectObjects(hots, true)[0]?.object;
+  while (o && !hots.includes(o)) o = o.parent;
+  return o || null;
+}
+function setHover(g){
+  if (g === hovered) return;
+  if (hovered){ hovered.traverse(o => o.material?.emissive?.set(0)); hovered.userData.liftT = 0; hovered.userData.tag.classList.remove('on'); }
+  hovered = g;
+  if (g){ g.traverse(o => o.material?.emissive?.set('#3a2810')); g.userData.liftT = g.userData.canLift ? 0.12 : 0; g.userData.tag.classList.add('on'); blip(990, 0.03, 'square', 1.1); }
+  canvas.classList.toggle('pointer', !!g);
+}
+const meows = ['Mrrrp~ (Pixel approves of your visit)', 'zzz… *purrs in Swift*', 'Pixel: "hire him, he feeds me on time"', 'Pixel knocked a pixel off the desk.'];
+function activate(g){
+  if (g.userData.section === 'cat'){ say('🐾 ' + pick(meows)); if (soundOn){ blip(700, 0.12, 'triangle', 0.7); setTimeout(() => blip(560, 0.18, 'triangle', 1.5), 120); } return; }
+  open(g.userData.section);
+}
+// touch: drag sideways to pan the room (phones crop the room a little)
+const RIGHT = new THREE.Vector3(1, 0, -1).normalize();
+let drag = null, dragged = false;
+canvas.addEventListener('pointerdown', e => { dragged = false; if (e.pointerType !== 'mouse' && !current) drag = { x: e.clientX, t: cam.t.clone() }; });
+addEventListener('pointerup', () => drag = null);
+canvas.addEventListener('pointermove', e => {
+  if (drag){
+    const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) dragged = true;
+    const wpp = 2 * half * (W / H) / cam.z / W, from = drag.t.clone().sub(BASE_T).dot(RIGHT);
+    cam.t.copy(BASE_T).addScaledVector(RIGHT, Math.max(-2.6, Math.min(2.6, from - dx * wpp)));
+    tw = null; return;
+  }
+  if (e.pointerType !== 'mouse') return;
+  lookT.set(e.clientX / W - 0.5, e.clientY / H - 0.5);
+  setHover(pickAt(e.clientX, e.clientY));
+});
+canvas.addEventListener('pointerleave', () => setHover(null));
+canvas.addEventListener('click', e => { if (dragged) return; const g = pickAt(e.clientX, e.clientY); if (g) activate(g); });
+addEventListener('deviceorientation', e => { if (e.gamma != null) lookT.set(Math.max(-.5, Math.min(.5, e.gamma / 60)), 0); });
+
+// ---------- loop ----------
+const easeBounce = k => { const n = 7.5625, d = 2.75; return k < 1 / d ? n * k * k : k < 2 / d ? n * (k -= 1.5 / d) * k + .75 : k < 2.5 / d ? n * (k -= 2.25 / d) * k + .9375 : n * (k -= 2.625 / d) * k + .984375; };
+const easeBack = k => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2;
+const INTRO = reduced ? 0 : 2.2;
+const _v = new THREE.Vector3(), _m = new THREE.Matrix4();
+let start = null, last = 0, introDone = false, skyT = 0;
+renderer.shadowMap.autoUpdate = true;
+
+renderer.setAnimationLoop(now => {
+  // ponytail: fixed 30fps cap keeps phones cool; raise if a smoother parallax matters more than battery
+  if (now - last < 32) return;
+  last = now;
+  if (start === null){ start = now; $('#loader').classList.add('gone'); }
+  const t = (now - start) / 1000;
+
+  if (!introDone){
+    for (const g of pieces){
+      const k = Math.min(1, Math.max(0, (t - g.userData.t0 * INTRO / 2.2) / 0.7));
+      if (g.userData.mode === 'grow') g.scale.set(1, Math.max(0.001, easeBack(k)), 1);
+      else if (g.userData.mode === 'drop'){ g.userData.drop = (1 - easeBounce(k)) * 7; g.visible = k > 0; }
+    }
+    if (t > INTRO + 0.3){
+      introDone = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+      if (!reduced){ document.body.classList.add('showtags'); setTimeout(() => document.body.classList.remove('showtags'), 4000); }
+    }
+  }
+  for (const g of pieces) if (g.userData.mode === 'drop'){
+    const u = g.userData; u.lift += (u.liftT - u.lift) * 0.3; g.position.y = (u.drop || 0) + u.lift;
+  }
+
+  if (tw){
+    const k = Math.min(1, (now - tw.s) / tw.d), e = ease(k);
+    cam.t.lerpVectors(tw.a.t, tw.b.t, e); cam.z = tw.a.z + (tw.b.z - tw.a.z) * e; cam.p = tw.a.p + (tw.b.p - tw.a.p) * e;
+    if (k === 1) tw = null;
+  }
+  if (!reduced) look.lerp(lookT, 0.08);
+  updateCamera();
+
+  const gemScale = Math.min(1, Math.max(0.001, (t - INTRO) * 3));
+  for (let i = 0; i < hots.length; i++){
+    const g = hots[i], gem = g.userData.gem;
+    gem.scale.setScalar(gemScale * (g === hovered ? 1.4 : 1)); gem.rotation.y = t * 1.6;
+    gem.position.y = g.userData.gy + (reduced ? 0 : Math.sin(t * 3 + i) * 0.08);
+    gem.getWorldPosition(_v).project(camera);
+    g.userData.tag.style.transform = `translate(${(_v.x + 1) / 2 * W}px,${(1 - _v.y) / 2 * H}px) translate(-50%,-140%)`;
+  }
+
+  if (!reduced){
+    catBody.scale.y = 1 + Math.sin(t * 2) * 0.04;
+    tail.rotation.y = 0.6 + Math.sin(t * 1.3) * 0.35;
+    steam.forEach(s => { const k = (t * 0.4 + s.userData.o) % 1; s.position.set(-1.45 + Math.sin(k * 9 + s.userData.o * 6) * 0.05, 1.95 + k * 0.7 + (desk.userData.drop || 0), -3.85); s.material.opacity = introDone ? 0.8 * (1 - k) : 0; });
+    for (let i = 0; i < dustN; i++){ dp[i * 3 + 1] += Math.sin(t * 0.7 + i) * 0.003; dp[i * 3] += Math.cos(t * 0.4 + i) * 0.002; }
+    dustGeo.attributes.position.needsUpdate = true;
+    if (night){ const s = Math.floor(t * 1.5); for (let i = 0; i < 37; i++) fairy.setColorAt(i, fairyCols[(i + s) % 5]); fairy.instanceColor.needsUpdate = true; }
+    if (raining && t - skyT > 0.07){ skyT = t; drawSky(t); }
+  }
+  renderer.render(scene, camera);
+});
+let wasRaining = false;
+setInterval(() => { if (wasRaining !== raining){ wasRaining = raining; drawSky(); } }, 200);
+</script>
+</body>
+</html>
